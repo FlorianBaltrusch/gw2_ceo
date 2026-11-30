@@ -70,6 +70,10 @@
   .door, .build-card { transition: none; }
 }
 
+.changes-line { margin: 28px auto 0; font-size: .98rem; }
+.changes-line a { color: var(--text-dim); text-decoration: none; letter-spacing: .02em; }
+.changes-line a:hover { color: var(--gold); }
+
 /* ---------- site bar (builds pages) ---------- */
 
 /* the site header (.site-bar) is shared with the optimizer and lives in style.css */

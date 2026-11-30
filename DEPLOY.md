@@ -104,3 +104,7 @@ sudo systemctl restart gw2ceo
 - `generate_traits.py` needs outbound internet access (GW2 API + wiki) and
   is safe to re-run any time: it only downloads what is missing and re-trims
   banners idempotently.
+- The version histories of the Changes page (`assets/history/*.json`) are
+  committed: after a balance update run `.venv/bin/python fetch_history.py` on
+  the PC (it fetches only the wiki pages that changed), then commit
+  `assets/history`, the new icons and `assets/api-cache/items`, and push.

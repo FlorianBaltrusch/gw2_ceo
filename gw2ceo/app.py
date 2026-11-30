@@ -12,7 +12,7 @@ import pandas as pd
 from flask import Flask, Response, abort, jsonify, redirect, request, send_from_directory
 
 import gw2ceo.general_data as gd
-from gw2ceo import buildlink, builds, custom_colors, theme
+from gw2ceo import buildlink, builds, custom_colors, history, theme
 from gw2ceo.icons import ensure_icon
 from gw2ceo.paths import ICONS, PROFESSION_IMAGES, STATIC
 from gw2ceo.solve import solve
@@ -105,6 +105,22 @@ def build_detail(slug):
         if build["slug"] == slug:
             return jsonify(build)
     abort(404)
+
+
+@app.route("/changes")
+def changes_page():
+    """Version histories from the Guild Wars 2 Wiki (gw2ceo/history.py)."""
+    return send_from_directory(str(STATIC), "changes.html")
+
+
+@app.route("/api/history/<doc>")
+def history_doc(doc):
+    """One version-history document: a profession, "equipment" or "effects"
+    (assets/history, written by fetch_history.py)."""
+    text = history.read(doc)
+    if text is None:
+        abort(404)
+    return Response(text, mimetype="application/json")
 
 
 @app.route("/theme.css")

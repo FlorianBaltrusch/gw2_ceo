@@ -3,8 +3,8 @@
 assets/icons/ is gitignored, so a fresh clone has none of the images. Any
 missing file is downloaded on first request, resolving its source from the
 committed CSVs (trait icons, specialization icons/banners), the GW2 API
-(profession icons, any trait/skill by id for the builds pages) or the wiki
-(tango icons). generate_traits.py pre-warms
+(profession icons, any trait/skill/item by id for the builds and Changes
+pages) or the wiki (tango icons, boons and conditions). generate_traits.py pre-warms
 the same cache in bulk.
 """
 
@@ -93,6 +93,18 @@ def tango_icon_url(name: str) -> str | None:
     return None
 
 
+def wiki_file_url(name: str) -> str | None:
+    """URL of a file on the wiki ("Might.png"), or None."""
+    response = requests.get(WIKI_API, params={
+        "action": "query", "format": "json", "prop": "imageinfo",
+        "iiprop": "url", "titles": f"File:{name}",
+    }, timeout=15).json()
+    for page in response["query"]["pages"].values():
+        if "imageinfo" in page:
+            return page["imageinfo"][0]["url"]
+    return None
+
+
 def _resolve(filename: str):
     """(source url, needs banner trim) for a cache filename, (None, False)
     when the name matches nothing we know."""
@@ -116,6 +128,20 @@ def _resolve(filename: str):
 
     if match := re.fullmatch(r"pet_(\d+)\.png", filename):
         return (get_api_data(f"pets/{match.group(1)}").get("icon"), False)
+
+    # runes, sigils and relics of the Changes page, by item id
+    if match := re.fullmatch(r"item_(\d+)\.png", filename):
+        return (get_api_data(f"items/{match.group(1)}").get("icon"), False)
+
+    # boons and conditions: the wiki's file of the same name
+    if match := re.fullmatch(r"effect_([A-Za-z_' -]+)\.png", filename):
+        name = match.group(1).replace("_", " ")
+        if name in _known_missing:
+            return (None, False)
+        url = wiki_file_url(f"{name}.png")
+        if url is None:
+            _known_missing.add(name)
+        return (url, False)
 
     if match := re.fullmatch(r"prof_([A-Za-z]+)\.png", filename):
         return (get_api_data(f"professions/{match.group(1)}").get("icon_big"), False)

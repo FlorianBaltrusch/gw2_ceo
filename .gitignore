@@ -3,3 +3,5 @@ __pycache__
 assets/api-cache/builds
 .vscode
 *.egg-info
+# raw wiki pages of fetch_history.py (the documents in assets/history are committed)
+assets/cache/

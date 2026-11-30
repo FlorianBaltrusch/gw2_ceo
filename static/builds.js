@@ -331,6 +331,54 @@ async function showDetail(slug) {
   );
   if (build.notes.trim()) view.append(section("Notes", notes(build.notes)));
   requestAnimationFrame(drawAllTraitLines);
+  historyArrows(view, build);
+}
+
+// --- balance changes: arrows from the wiki's version histories (history.js) ---
+
+// the last change of every chosen trait, skill, rune, sigil and relic, in
+// the build's game mode (WvW builds: WvW, else PvE); the arrow leads to the
+// whole history on the Changes page
+async function historyArrows(view, build) {
+  if (typeof GW2H === "undefined") return;
+  const [own, equipment] = await Promise.all([GW2H.loadDoc(build.profession), GW2H.loadDoc("equipment")]);
+  if (!view.isConnected) return;
+  GW2H.prefs.mode = build.category === "wvw" ? "wvw" : "pve";   // not saved: the Changes page keeps its own
+  const href = (doc, entry) => `/changes?doc=${encodeURIComponent(doc)}&id=${encodeURIComponent(entry.id)}`;
+  if (own) {
+    const { byId } = GW2H.index(own);
+    for (const node of view.querySelectorAll("[data-hid]")) {
+      const entry = byId.get(node.dataset.hid);
+      const arrow = entry && GW2H.badge(entry, own.latest, href(build.profession, entry));
+      if (!arrow) continue;
+      if (node.tagName === "B") { arrow.classList.add("inline"); node.after(arrow); }
+      else {
+        const wrap = GW2H.h("span", { class: "h-wrap" });
+        node.replaceWith(wrap);
+        wrap.append(node, arrow);
+      }
+    }
+  }
+  if (equipment) {
+    // runes, sigils and the relic are named in the gear texts
+    const { byName } = GW2H.index(equipment);
+    const names = [...byName.keys()].sort((a, b) => b.length - a.length);
+    for (const node of view.querySelectorAll(".gear-sub, .consumables dd")) {
+      const text = node.textContent.toLowerCase();
+      const found = [];
+      const sigilsOnly = node.classList.contains("gear-sub");   // the rune once, in the list below the gear
+      for (const name of names) {
+        if (sigilsOnly && !name.includes(" sigil of ")) continue;
+        if (text.includes(name) && !found.some((longer) => longer.includes(name))) found.push(name);
+      }
+      found.sort((a, b) => text.indexOf(a) - text.indexOf(b));
+      for (const name of found) {
+        const entry = byName.get(name);
+        const arrow = GW2H.badge(entry, equipment.latest, href("equipment", entry));
+        if (arrow) { arrow.classList.add("inline"); node.append(arrow); }
+      }
+    }
+  }
 }
 
 function backLink() {
@@ -454,6 +502,7 @@ function traitLines(lines) {
       }
       const pick = document.createElement("b");
       pick.textContent = choice ? line.majors[tier][choice - 1].name : "—";
+      if (choice) pick.dataset.hid = `trait:${line.majors[tier][choice - 1].id}`;
       picks.append(pick);
     });
     wrap.append(picks);
@@ -593,6 +642,7 @@ function skillBars(skills) {
         img.src = skill.icon;
         img.alt = skill.name;
         img.title = `${skill.name} (${skill.slot})\n\n${skill.description}`;
+        img.dataset.hid = `skill:${skill.id}`;
         const name = document.createElement("figcaption");
         name.textContent = skill.name.replace(/^"|"$/g, "");
         figure.append(img, name);

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#00081f">
+  <title>Changes — GW2 Critical Effect Optimizer</title>
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon.png">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/builds.css">
+  <link rel="stylesheet" href="/static/history.css">
+</head>
+<body class="builds changes">
+
+  <header class="site-bar">
+    <div class="site-left">
+      <a class="site-brand" href="/"><span class="versal">C</span>ritical <span class="versal">E</span>ffect <span class="versal">O</span>ptimizer</a>
+    </div>
+    <div class="site-right">
+      <nav class="site-nav">
+        <a href="/ceo">Optimizer</a><a href="/builds">Builds</a><a href="/changes" class="active">Changes</a><a href="/">Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="builds-main changes-main">
+    <div class="doc-picker" id="doc-picker" role="tablist" aria-label="What to show"></div>
+    <div class="filters changes-filters">
+      <div class="filter-group">
+        <span class="control-label">Game mode</span>
+        <div class="segmented" id="mode-filter"></div>
+      </div>
+      <label class="check other-toggle" title="Changes such as &quot;Removed recharge.&quot; or &quot;Now also grants quickness.&quot;">
+        <input type="checkbox" id="other-toggle"> Changes without numbers
+      </label>
+      <input id="search" class="search-box" type="search" placeholder="Search" autocomplete="off" aria-label="Search">
+    </div>
+    <div class="changes-layout">
+      <section class="build-section changes-list" id="list"><p class="hint">Loading …</p></section>
+      <aside class="build-section changes-detail" id="detail"></aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Version histories: <a href="https://wiki.guildwars2.com/">Guild Wars 2 Wiki</a> (GFDL 1.3), without bug fixes and cosmetic changes.<br>
+    <a href="/impressum">Impressum &amp; Privacy</a>
+  </footer>
+
+  <script src="/static/professions.js"></script>
+  <script src="/static/history.js"></script>
+  <script src="/static/changes.js"></script>
+</body>
+</html>
