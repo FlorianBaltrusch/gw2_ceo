@@ -266,6 +266,11 @@ a.ghost-button { text-decoration: none; }
 .back { position: absolute; left: 0; top: 0; text-decoration: none; }
 #spec-picker { position: relative; padding-top: 56px; }
 #profession-picker { position: relative; padding-top: 44px; }
+@media (max-width: 760px) {        /* the back button and the navigation do not fit in one row */
+  #spec-picker { padding-top: 0; }
+  #spec-picker .back { position: static; display: block; margin-bottom: 12px; }
+  #spec-picker .picker-nav { position: static; justify-content: center; margin-bottom: 18px; }
+}
 
 .spec-grid {
   display: grid;

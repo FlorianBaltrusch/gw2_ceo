@@ -6,7 +6,7 @@
   --rarity-legendary: #b07be8;
 }
 
-/* ---------- landing: the two doors ---------- */
+/* ---------- landing: the three doors ---------- */
 
 .landing-main {
   max-width: 1100px;
@@ -18,9 +18,9 @@
 
 .doors {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 22px;
-  max-width: 860px;
+  max-width: 1060px;
   margin: 0 auto;
 }
 .door {
@@ -69,10 +69,6 @@
 @media (prefers-reduced-motion: reduce) {
   .door, .build-card { transition: none; }
 }
-
-.changes-line { margin: 28px auto 0; font-size: .98rem; }
-.changes-line a { color: var(--text-dim); text-decoration: none; letter-spacing: .02em; }
-.changes-line a:hover { color: var(--gold); }
 
 /* ---------- site bar (builds pages) ---------- */
 

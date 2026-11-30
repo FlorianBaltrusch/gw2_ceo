@@ -409,6 +409,32 @@ function renderTraitGroups() {
   state.pendingIds = null;
   updateBuildWarnings();
   updateConditionHints();
+  historyMarks(container);
+}
+
+// balance changes from the wiki's version histories (history.js): an arrow
+// on every trait and skill icon with its last change (WvW when the WvW box
+// is ticked, else PvE); hovering the icon shows its description and that
+// change, the arrow opens the whole history on the Changes page
+async function historyMarks(container) {
+  if (typeof GW2H === "undefined") return;
+  const profession = state.profession;
+  const doc = await GW2H.loadDoc(profession);
+  if (!doc || state.profession !== profession) return;
+  GW2H.prefs.mode = el("opt-wvw")?.checked ? "wvw" : "pve";   // not saved: the Changes page keeps its own
+  const { byId } = GW2H.index(doc);
+  for (const icon of container.querySelectorAll("img[data-htip]:not(.h-has-tip)")) {
+    const entry = byId.get(icon.dataset.htip);
+    GW2H.iconTipFromTitle(icon, entry, doc.latest);
+    const arrow = entry && GW2H.badge(entry, doc.latest,
+      `/changes?doc=${encodeURIComponent(profession)}&id=${encodeURIComponent(entry.id)}`);
+    if (!arrow) continue;
+    arrow.target = "_blank";              // the optimizer keeps its state in this tab
+    arrow.rel = "noopener";
+    const wrap = GW2H.h("span", { class: "h-wrap trait-icon" });
+    icon.replaceWith(wrap);
+    wrap.append(icon, arrow);
+  }
 }
 
 // which chip family a variant value belongs to, and each weapon's handedness
@@ -678,6 +704,8 @@ function traitGroup(title, iconSrc, groupEntries) {
     icon.src = `/icons/${entry.id}.png`;
     icon.alt = "";
     icon.loading = "lazy";
+    icon.title = `${entry.name} (${entry.slot || entry.kind})${entry.description ? `\n\n${entry.description}` : ""}`;
+    icon.dataset.htip = `${entry.kind}:${entry.id}`;
 
     const info = document.createElement("span");
     const nameLine = document.createElement("span");

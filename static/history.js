@@ -173,9 +173,11 @@ const GW2H = (() => {
 
   /** The tooltip of an arrow: the last update's lines and the ones before it. */
   function changeTip(name, last) {
+    return [h("b", { class: "t", text: name }), changeBody(last)];
+  }
+  function changeBody(last) {
     const lines = last.patch.changes;
     return [
-      h("b", { class: "t", text: name }),
       h("div", { class: "h-tip-line" }, verdictChip(last.verdict), " on ", h("b", { text: formatDate(last.date) }),
         last.current ? h("span", { class: "k", text: " (the latest update)" }) : null),
       h("ul", { class: "h-tip-lines" }, lines.slice(0, 6).map(lineNode),
@@ -195,6 +197,32 @@ const GW2H = (() => {
       arrowGlyph(last.verdict));
     return withTip(node, () => changeTip(entry.name, last));
   }
+  /** The tooltip of a trait or skill icon (in place of its plain title):
+   *  name, a sub line, the description, then the last change in the chosen
+   *  game mode. base = {name, sub, desc}; entry may be missing (no history). */
+  function iconTip(node, entry, latest, base = {}) {
+    node.removeAttribute("title");
+    if (!node.matches("a, button, input, [tabindex]")) node.tabIndex = 0;   // keyboard and touch: focus shows it
+    return withTip(node, () => {
+      const last = entry ? lastChange(entry, latest) : null;
+      return [
+        h("b", { class: "t", text: base.name || entry?.name || "" }),
+        base.sub ? h("div", { class: "k", text: base.sub }) : null,
+        base.desc ? h("div", { class: "h-desc", text: base.desc }) : null,
+        entry ? h("div", { class: "h-tip-history" },
+          last ? changeBody(last)
+               : h("div", { class: "k", text: `No ${prefs.other ? "" : "number "}change in ${MODE_LABEL[prefs.mode]} on the wiki.` }))
+          : null,
+      ];
+    });
+  }
+  /** iconTip with name and description from a "Name (sub)\n\nDescription" title. */
+  function iconTipFromTitle(node, entry, latest) {
+    const [head, ...rest] = (node.title || "").split("\n\n");
+    const match = /^(.*?) \(([^()]*)\)$/.exec(head);
+    return iconTip(node, entry, latest, { name: match ? match[1] : head, sub: match ? match[2] : "", desc: rest.join("\n\n") });
+  }
+
   /** An icon with its arrow in the top right corner. */
   function withBadge(iconNode, entry, latest, href) {
     const arrow = entry ? badge(entry, latest, href) : null;
@@ -213,5 +241,5 @@ const GW2H = (() => {
   }
 
   return { MODE_LABEL, VERDICT_LABEL, prefs, savePrefs, h, loadDoc, formatDate, updateUrl, visiblePatches,
-           lastChange, arrowGlyph, verdictChip, patchNode, lineNode, withTip, badge, withBadge, index };
+           lastChange, arrowGlyph, verdictChip, patchNode, lineNode, withTip, badge, withBadge, iconTip, iconTipFromTitle, index };
 })();

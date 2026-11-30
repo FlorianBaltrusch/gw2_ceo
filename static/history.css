@@ -29,6 +29,9 @@
 .h-arrow.inline { position: relative; top: auto; right: auto; display: inline-grid; width: 15px; height: 15px; margin-left: 5px; vertical-align: -2px; }
 .h-arrow.inline svg { width: 9px; height: 9px; }
 .skill .h-wrap { display: block; width: 48px; margin: 0 auto; }
+.h-wrap.trait-icon { flex-shrink: 0; margin-top: 1px; }          /* the optimizer's trait and skill rows */
+.h-wrap.trait-icon > img { margin-top: 0; }
+.trait-node.h-has-tip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
 .skill .h-wrap .h-arrow { top: -6px; right: -7px; }
 
 /* the marks before a change line, and an update's verdict */
@@ -90,6 +93,7 @@
 .h-tip b.t { color: var(--gold); font-weight: 600; display: block; margin-bottom: 2px; }
 .h-tip .k { color: var(--text-dim); font-size: .82rem; }
 .h-tip .h-desc { margin-top: 4px; white-space: pre-line; }
+.h-tip-history { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
 .h-tip-line { margin: 2px 0 4px; }
 .h-tip-lines { margin: 4px 0; padding-left: 0; list-style: none; }
 .h-tip-lines ul { padding-left: 16px; list-style: none; }

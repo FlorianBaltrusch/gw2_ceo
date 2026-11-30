@@ -338,7 +338,8 @@ async function showDetail(slug) {
 
 // the last change of every chosen trait, skill, rune, sigil and relic, in
 // the build's game mode (WvW builds: WvW, else PvE); the arrow leads to the
-// whole history on the Changes page
+// whole history on the Changes page. Every trait and skill icon (chosen or
+// not) shows its description and last change on hover.
 async function historyArrows(view, build) {
   if (typeof GW2H === "undefined") return;
   const [own, equipment] = await Promise.all([GW2H.loadDoc(build.profession), GW2H.loadDoc("equipment")]);
@@ -347,6 +348,7 @@ async function historyArrows(view, build) {
   const href = (doc, entry) => `/changes?doc=${encodeURIComponent(doc)}&id=${encodeURIComponent(entry.id)}`;
   if (own) {
     const { byId } = GW2H.index(own);
+    for (const node of view.querySelectorAll("[data-htip]")) GW2H.iconTipFromTitle(node, byId.get(node.dataset.htip), own.latest);
     for (const node of view.querySelectorAll("[data-hid]")) {
       const entry = byId.get(node.dataset.hid);
       const arrow = entry && GW2H.badge(entry, own.latest, href(build.profession, entry));
@@ -438,6 +440,7 @@ function traitNode(trait, className, tier, extra) {
   const node = document.createElement("span");
   node.className = `trait-node ${className}`;
   node.title = `${trait.name} (${TIER_LABELS[tier]} ${extra})\n\n${trait.description}`;
+  if (trait.id) node.dataset.htip = `trait:${trait.id}`;
   const img = document.createElement("img");
   img.src = trait.icon;
   img.alt = trait.name;
@@ -643,6 +646,7 @@ function skillBars(skills) {
         img.alt = skill.name;
         img.title = `${skill.name} (${skill.slot})\n\n${skill.description}`;
         img.dataset.hid = `skill:${skill.id}`;
+        img.dataset.htip = `skill:${skill.id}`;
         const name = document.createElement("figcaption");
         name.textContent = skill.name.replace(/^"|"$/g, "");
         figure.append(img, name);

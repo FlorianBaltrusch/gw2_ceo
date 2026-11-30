@@ -42,6 +42,10 @@ def test_directions():
     assert wiki.direction("Burning has been adjusted from 3 stacks for 3 seconds to 1 stack for 10 seconds.") == 1
     assert wiki.direction("This skill now applies 3 stacks of burning.") == 0
     assert wiki.direction("This trait now also grants 1 stack of might for 10 seconds.") == 1
+    assert wiki.direction("Normalized the trait's aura duration by decreasing it from 5 seconds to 4 seconds.") == -1
+    assert wiki.direction("Normalized this trait to increase the effectiveness of warhorn skills by 50%.") == 1
+    assert wiki.direction("This trait now grants swiftness instead of reducing the weapon-swap cooldown.") == 0
+    assert wiki.direction("Now stacks multiplicatively with other damage-reducing effects.") == 0
 
 
 def test_game_modes():

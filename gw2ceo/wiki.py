@@ -306,12 +306,14 @@ LOWER_BETTER = re.compile(
     r"recharge|cool ?down|cast(?:ing)? time|activation|after ?cast|\bcosts?\b|initiative|\bdelay|"
     r"charge time|arming time|\binterval|channel(?:ing)? time|self[- ]damage|health cost|endurance cost|"
     r"time (?:it takes|required|needed)|time to|damage taken|incoming damage", re.I)
-_VERB = re.compile(r"\b(increased?|reduced?|decreased?|lowered|raised|improved|shortened|lengthened|extended|"
-                   r"changed|adjusted|lessened|doubled|halved)\b", re.I)
+# (not after a hyphen: "damage-reducing effects" names something, it changes nothing)
+_VERB = re.compile(r"(?<![-\w])(increas(?:ed?|ing)|reduc(?:ed?|ing)|decreas(?:ed?|ing)|lower(?:ed|ing)|rais(?:ed|ing)|improved|"
+                   r"shortened|lengthened|extended|changed|adjusted|normalized|lessened|doubled|halved)\b", re.I)
 _FROM_TO = re.compile(r"\bfrom\s+(.*?)\s+to\s+(.*?)(?=\s+(?:in|on|at|when|while|and|but|per)\b|[.;,](?:\s|$)|\(|$)", re.I)
 _SIGN = {"increase": 1, "increased": 1, "raised": 1, "improved": 1, "lengthened": 1, "extended": 1, "doubled": 1,
          "reduce": -1, "reduced": -1, "decrease": -1, "decreased": -1, "lowered": -1, "shortened": -1,
-         "lessened": -1, "halved": -1}
+         "lessened": -1, "halved": -1,
+         "increasing": 1, "raising": 1, "reducing": -1, "decreasing": -1, "lowering": -1}
 
 
 def _numbers(text: str) -> list[float]:
@@ -320,9 +322,14 @@ def _numbers(text: str) -> list[float]:
 
 def _clause_direction(clause: str) -> int | None:
     """1 / -1 / 0 for one sentence with a change verb, None without one."""
-    verb = _VERB.search(clause)
-    if not verb:
+    # "instead of reducing the cooldown", "the old effect of increasing ...":
+    # what it did before, not the change
+    verbs = [m for m in _VERB.finditer(clause)
+             if not (m.group(1).lower().endswith("ing") and re.search(r"\bof\s*$", clause[:m.start()], re.I))]
+    if not verbs:
         return None
+    # "Normalized this trait to increase ...": the verb with a direction wins
+    verb = next((m for m in verbs if _SIGN.get(m.group(1).lower())), verbs[0])
     word = verb.group(1).lower()
     if word == "improved":
         return 1
