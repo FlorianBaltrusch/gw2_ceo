@@ -14,8 +14,14 @@ looked up in the dated game-update pages that name a sigil.
     write(offline=False)   look up titles, sweep the wiki, write assets/history/*.json
     write(offline=True)    only re-parse the cached pages (after changing the parser)
 
-The documents are committed (the server never asks the wiki itself), the raw
-pages are not (assets/cache/ is gitignored).
+Two copies of the documents:
+
+    OUT    assets/history/, committed: what a fresh checkout serves
+    LIVE   assets/cache/history/, written by history_worker.py every 6 hours
+           on the server (deploy/gw2ceo-history.service)
+
+read() serves whichever is newer. The raw pages are not committed either
+(assets/cache/ is gitignored).
 """
 from __future__ import annotations
 
@@ -31,6 +37,7 @@ from gw2ceo import wiki
 from gw2ceo.api import get_api_data, get_api_data_bulk
 
 OUT = paths.ASSETS / "history"
+LIVE = paths.ASSETS / "cache" / "history"
 TITLES = paths.ASSETS / "cache" / "wiki-titles.json"
 DOCS = [*gd.PROFESSION_ORDER, "equipment", "effects"]
 
@@ -325,9 +332,12 @@ def icons(out: Path = OUT, progress=print) -> tuple[int, list[str]]:
     return len(names), failed
 
 
-def read(name: str) -> str | None:
-    """A written document's text, or None."""
+def read(name: str, folders: tuple[Path, ...] | None = None) -> str | None:
+    """A written document's text (the newest of the committed and the
+    worker's copy), or None."""
     if name.lower() not in {d.lower() for d in DOCS}:
         return None
-    path = OUT / f"{name.lower()}.json"
-    return path.read_text(encoding="utf-8") if path.exists() else None
+    found = [path for folder in (folders or (OUT, LIVE)) if (path := folder / f"{name.lower()}.json").is_file()]
+    if not found:
+        return None
+    return max(found, key=lambda path: path.stat().st_mtime).read_text(encoding="utf-8")

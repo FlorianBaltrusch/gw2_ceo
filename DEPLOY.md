@@ -72,6 +72,21 @@ sudo systemctl enable --now gw2ceo
 systemctl status gw2ceo        # should say "active (running)"
 ```
 
+### The version histories
+
+The Changes page's version histories renew themselves: `history_worker.py`
+asks the Guild Wars 2 Wiki every 6 hours which pages changed and writes the
+documents into `assets/cache/history/` (the app serves the newer of these and
+the committed `assets/history/`). Edit the same two ADJUST lines in
+`deploy/gw2ceo-history.service`, then:
+
+```bash
+sudo cp deploy/gw2ceo-history.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now gw2ceo-history
+journalctl -u gw2ceo-history -f    # the first run downloads ~2,500 pages, a few minutes
+```
+
 ## 5. Put Caddy in front
 
 Replace `ceo.example.com` in `deploy/Caddyfile` with your domain, then:
@@ -92,7 +107,7 @@ git clean -f assets/icons      # icons the server downloaded itself would block 
 git pull
 .venv/bin/pip install -r requirements.txt          # only when it changed
 PYTHONPATH=. .venv/bin/python generate_traits.py --refresh   # after balance patches
-sudo systemctl restart gw2ceo
+sudo systemctl restart gw2ceo gw2ceo-history
 ```
 
 ## Notes
@@ -104,7 +119,11 @@ sudo systemctl restart gw2ceo
 - `generate_traits.py` needs outbound internet access (GW2 API + wiki) and
   is safe to re-run any time: it only downloads what is missing and re-trims
   banners idempotently.
-- The version histories of the Changes page (`assets/history/*.json`) are
-  committed: after a balance update run `.venv/bin/python fetch_history.py` on
-  the PC (it fetches only the wiki pages that changed), then commit
-  `assets/history`, the new icons and `assets/api-cache/items`, and push.
+- The version histories of the Changes page renew themselves on the server
+  (`gw2ceo-history`, every 6 hours, see step 4). The committed copy
+  (`assets/history/*.json`) is what a fresh checkout serves until the worker's
+  first run; `.venv/bin/python fetch_history.py` on the PC renews it (only the
+  wiki pages that changed), then commit `assets/history`, the new icons and
+  `assets/api-cache/items`, and push. A new skill, trait or specialization
+  still needs `generate_traits.py --refresh`: the worker only knows what the
+  API cache knows.

@@ -5,8 +5,9 @@ documents the Changes page reads (assets/history/*.json).
     .venv/bin/python fetch_history.py --offline  # re-parse the cached pages only
 
 The first run downloads about 2,500 pages in batches of 50 (a few minutes);
-later runs ask for the revision ids and fetch only what changed. Run it after
-a balance update, then commit assets/history/ (and api-cache/items).
+later runs ask for the revision ids and fetch only what changed. The server
+renews the histories by itself (history_worker.py); this renews the committed
+copy a fresh checkout serves, then commit assets/history/ (and api-cache/items).
 See gw2ceo/history.py.
 """
 import argparse

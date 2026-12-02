@@ -1,0 +1,25 @@
+# systemd unit for the version-history worker (history_worker.py): it renews
+# the Changes page's version histories from the Guild Wars 2 Wiki every 6 hours.
+#
+# Fill in the ADJUST lines (the same user and path as gw2ceo.service), then:
+#   sudo cp deploy/gw2ceo-history.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now gw2ceo-history
+#   journalctl -u gw2ceo-history -f        # the first run takes a few minutes
+
+[Unit]
+Description=GW2 Critical Effect Optimizer - version histories from the wiki
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# ADJUST: the linux user that owns the checkout
+User=deploy
+# ADJUST: where the repository is cloned
+WorkingDirectory=/opt/gw2_ceo
+ExecStart=/opt/gw2_ceo/.venv/bin/python history_worker.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

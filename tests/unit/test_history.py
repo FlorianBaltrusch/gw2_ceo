@@ -104,3 +104,36 @@ def test_changes_page_and_documents(client):
     storms = entries["skill:5734"]
     assert storms["name"] == "Glyph of Storms" and storms["url"].endswith("/Glyph_of_Storms")
     assert any(p["date"] == "2018-02-06" for p in storms["patches"])
+
+
+def test_read_serves_the_newer_of_the_committed_and_the_workers_copy(tmp_path):
+    import os
+
+    from gw2ceo import history
+
+    committed, live = tmp_path / "committed", tmp_path / "live"
+    committed.mkdir()
+    live.mkdir()
+    (committed / "mesmer.json").write_text('{"from": "git"}')
+    assert history.read("Mesmer", (committed, live)) == '{"from": "git"}'
+    (live / "mesmer.json").write_text('{"from": "worker"}')
+    os.utime(committed / "mesmer.json", (1, 1))
+    assert history.read("mesmer", (committed, live)) == '{"from": "worker"}'
+    os.utime(live / "mesmer.json", (0, 0))                  # a pull after the worker's last run
+    assert history.read("mesmer", (committed, live)) == '{"from": "git"}'
+    assert history.read("no-such-doc", (committed, live)) is None
+    assert history.read("thief", (committed, live)) is None
+
+
+def test_worker_writes_into_its_own_folder(tmp_path, monkeypatch):
+    from gw2ceo import history, updater
+
+    doc = {"key": "mesmer", "groups": [{"label": "Skills", "sections": [{"label": "", "entries": [
+        {"id": "skill:1", "icon": "/icons/skill_1.png"}, {"id": "skill:2", "icon": "/icons/skill_2.png"}]}]}]}
+    monkeypatch.setattr(history, "collect", lambda offline, progress: {"mesmer": doc})
+    monkeypatch.setattr(history, "LIVE", tmp_path / "live")
+    import gw2ceo.icons
+    monkeypatch.setattr(gw2ceo.icons, "ensure_icon", lambda name: name == "skill_1.png")
+
+    assert updater.update() == "2 entries in 1 documents, 2 icons (1 not found)"
+    assert json.loads((tmp_path / "live" / "mesmer.json").read_text())["key"] == "mesmer"

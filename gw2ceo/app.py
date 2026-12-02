@@ -116,7 +116,8 @@ def changes_page():
 @app.route("/api/history/<doc>")
 def history_doc(doc):
     """One version-history document: a profession, "equipment" or "effects"
-    (assets/history, written by fetch_history.py)."""
+    (the newer of assets/history, written by fetch_history.py, and the
+    worker's copy, history_worker.py)."""
     text = history.read(doc)
     if text is None:
         abort(404)
