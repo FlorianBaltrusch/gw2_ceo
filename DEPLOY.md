@@ -77,7 +77,7 @@ systemctl status gw2ceo        # should say "active (running)"
 The Changes page's version histories renew themselves: `history_worker.py`
 asks the Guild Wars 2 Wiki every 6 hours which pages changed and writes the
 documents into `assets/cache/history/` (the app serves the newer of these and
-the committed `assets/history/`). Edit the same two ADJUST lines in
+the committed `assets/history/`). Edit the ADJUST lines (the same user and path) in
 `deploy/gw2ceo-history.service`, then:
 
 ```bash
@@ -109,6 +109,44 @@ git pull
 PYTHONPATH=. .venv/bin/python generate_traits.py --refresh   # after balance patches
 sudo systemctl restart gw2ceo gw2ceo-history
 ```
+
+## 7. One-time: switch on the version-history worker (servers set up before commit 41ddbf4)
+
+A server installed before the worker existed has only the `gw2ceo` service; its
+Changes page shows the committed histories until someone runs `fetch_history.py`
+and pushes. To let it renew them itself, once, on the server:
+
+```bash
+cd /opt/gw2_ceo
+git clean -f assets/icons      # icons the server downloaded itself would block the pull
+git pull                       # brings history_worker.py and deploy/gw2ceo-history.service
+
+# the unit: the same user and path as in /etc/systemd/system/gw2ceo.service
+# (the three ADJUST lines: User=, WorkingDirectory= and the path in ExecStart=)
+sudo cp deploy/gw2ceo-history.service /etc/systemd/system/
+sudo nano /etc/systemd/system/gw2ceo-history.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now gw2ceo-history
+
+# the app itself must restart too: only the new code serves the worker's copy
+sudo systemctl restart gw2ceo
+```
+
+Check that it works:
+
+```bash
+systemctl status gw2ceo-history            # "active (running)"
+journalctl -u gw2ceo-history -f            # first run: ~2,500 wiki pages, a few minutes, then
+                                           # "history: … entries in 11 documents, … icons"
+ls assets/cache/history                    # 11 .json files, one per profession + equipment + effects
+```
+
+On the site, the Changes page's source line ("… checked <date>") now shows
+the day of the worker's last run. From then on nothing is needed after a
+balance update; `systemctl restart gw2ceo gw2ceo-history` in step 6 covers both.
+
+To switch it off again: `sudo systemctl disable --now gw2ceo-history`, and
+`rm -r assets/cache/history` so the app serves the committed copy again.
 
 ## Notes
 

@@ -1,7 +1,8 @@
 # systemd unit for the version-history worker (history_worker.py): it renews
 # the Changes page's version histories from the Guild Wars 2 Wiki every 6 hours.
 #
-# Fill in the ADJUST lines (the same user and path as gw2ceo.service), then:
+# Fill in the ADJUST lines (the same user and path as gw2ceo.service; on a
+# server that already runs gw2ceo, see DEPLOY.md step 7), then:
 #   sudo cp deploy/gw2ceo-history.service /etc/systemd/system/
 #   sudo systemctl daemon-reload
 #   sudo systemctl enable --now gw2ceo-history
@@ -17,6 +18,7 @@ Wants=network-online.target
 User=deploy
 # ADJUST: where the repository is cloned
 WorkingDirectory=/opt/gw2_ceo
+# ADJUST: the same path again
 ExecStart=/opt/gw2_ceo/.venv/bin/python history_worker.py
 Restart=always
 RestartSec=30
